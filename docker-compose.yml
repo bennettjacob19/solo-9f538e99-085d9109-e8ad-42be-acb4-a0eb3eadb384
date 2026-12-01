@@ -1,11 +1,18 @@
 services:
   precheck:
     build: .
-    image: etcd-replace-precheck:1.0.0
+    image: etcd-replace-precheck:1.1.0
     container_name: etcd-replace-precheck
     ports:
       - "8000:8000"
     restart: unless-stopped
+    environment:
+      # 轮询调度容量（默认即需求常量：单实例最多 2 份在算、最多 8 单等候）。
+      - PRECHECK_MAX_COMPUTE=${PRECHECK_MAX_COMPUTE:-2}
+      - PRECHECK_MAX_WAITING_ORDERS=${PRECHECK_MAX_WAITING_ORDERS:-8}
+      # 演示/压测开关：给编号轮询预检的计算加固定毫秒延迟，便于在 /docs 之外
+      # 用 scripts/demo_polling.py 观察排队与顶替；生产保持 0。
+      - PRECHECK_COMPUTE_DELAY_MS=${PRECHECK_COMPUTE_DELAY_MS:-0}
     healthcheck:
       test:
         - CMD
